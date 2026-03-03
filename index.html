@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokemon search</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+    
+    <style>
+        #poke-table {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar bg-danger mb-4">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1 text-white">Pokemon search</span>
+        </div>
+    </nav>
+
+    <div class="container text-center mt-4">
+        <h1 class="display-5 fw-bold">Bienvenido</h1>
+        <h2 class="text-secondary mb-4">Pokeapi</h2>
+        
+        <div id="pokemon-or-number" class="mt-4">
+            <label class="text-secondary fs-5">Indica el nombre o id del pokemon</label>
+            <div class="row justify-content-center mt-3">
+                <div class="col-md-5">
+                    <input id="pokemon" type="text" class="form-control text-center mb-2" placeholder="ej: 25 o pikachu">
+                    <small class="text-muted d-block mb-3">id max = 50 o nombre exacto</small>
+                    
+                    <button class="btn btn-warning fw-bold px-4" onclick="baseURL()">buscar</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="poke-table" class="mt-5">
+            <img src="" alt="imagen:???" id="image" class="img-fluid mb-4" style="width: 180px;">
+            
+            <div class="row justify-content-center text-secondary fs-5 text-start">
+                <div class="col-md-4 ms-md-5">
+                    <p>Nombre: <span id="parameterValue0" class="text-dark fw-bold text-capitalize"></span></p>
+                    <p>ID: <span id="parameterValue1" class="text-dark fw-bold"></span></p>
+                    <p>Experiencia: <span id="parameterValue2" class="text-dark fw-bold"></span></p>
+                    <p>Altura: <span id="parameterValue3" class="text-dark fw-bold"></span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        console.log("Hola.");
+
+        const baseURL = () => {
+            let arrValue = [];
+            // Toma el texto y lo pasa a minúsculas
+            let inputElement = document.getElementById("pokemon").value.trim().toLowerCase();
+
+            // 1. VALIDACIÓN: No vacío y regla del 1 al 50
+            if (inputElement === "") {
+                alert("¡No dejes el campo vacío!");
+                return;
+            }
+            const numero = parseInt(inputElement);
+            if (!isNaN(numero)) {
+                if (numero < 1 || numero > 50) {
+                    alert("Si usas números, recuerda que es del 1 al 50. ¡O intenta escribiendo el nombre!");
+                    return;
+                }
+            }
+
+            // 2. CONEXIÓN A LA API (Como lo pide el PDF)
+            let url = "https://pokeapi.co/api/v2/pokemon/" + inputElement;
+
+            fetch(url, { method: "GET" })
+                .then((response) => {
+                    if (!response.ok) throw new Error("Pokémon no encontrado");
+                    return response.json();
+                })
+                .then((myJson) => {
+                    // Muestra la tabla
+                    let element = document.getElementById("poke-table");
+                    element.style.display = "block";
+
+                    // Imagen
+                    if (myJson.sprites.front_default !== null) {
+                        document.getElementById("image").src = myJson.sprites.front_default;
+                    } else {
+                        document.getElementById("image").src = "imagen.jpeg";
+                    }
+
+                    // Mete los datos al arreglo como pide el profe
+                    arrValue.push(myJson.name);
+                    arrValue.push(myJson.id);
+                    arrValue.push(myJson.base_experience);
+                    arrValue.push(myJson.height);
+
+                    // Ciclo For que inyecta la info en el HTML
+                    for (let index in arrValue) {
+                        document.getElementById("parameterValue" + index).innerHTML = arrValue[index];
+                    }
+                })
+                .catch((error) => {
+                    alert("Error: No se encontró al Pokémon. ¿Escribiste bien?");
+                    let element = document.getElementById("poke-table");
+                    element.style.display = "none";
+                });
+        };
+    </script>
+</body>
+</html>
